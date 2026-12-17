@@ -1,0 +1,29 @@
+const mongoose = require("mongoose")
+
+const userSchema = new mongoose.Schema({
+  username: String,
+  avatar: {
+    url: {
+      type: String,
+      default: "./images/avatar.jpg"
+    },
+    publicId: String
+  },
+  status: String,
+  phone: Number,
+  resume: String,
+  socials: [{
+    platform: String,
+    link: String
+  }],
+  skills: {
+    type: [],
+    default: ["Web Developer", "Graphic Design", "Tech Enthusiast"]
+  },
+  role: {
+    type: String,
+    default: "admin"
+  }
+})
+
+module.exports = mongoose.model('User', userSchema)
