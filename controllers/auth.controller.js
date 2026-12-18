@@ -13,7 +13,7 @@ const login = async (req, res) => {
       })
     }
 
-    const admin = await User.findOne({ email: email, })
+    const admin = await User.findOne({ email: email })
 
     if (!admin || admin.length === 0) {
       return res.status(400).json({
@@ -25,7 +25,7 @@ const login = async (req, res) => {
     const vPassword = await bcrypt.compare(password, admin.password)
     const vId = accessId === process.env.TEMP_OTP
 
-    if (!vPassword && !vId) {
+    if (!vPassword || !vId) {
       return res.status(400).json({
         success: false,
         message: "Incorrect passkey provided"

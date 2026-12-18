@@ -1,4 +1,5 @@
 const express = require("express")
+
 const { login, forgetPassword } = require("../controllers/auth.controller")
 
 const route = express.Router()

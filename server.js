@@ -2,7 +2,6 @@ require('dotenv').config()
 
 const express = require('express')
 const User = require('./models/User.js')
-const connectDB = require('./config/db.js')
 
 const port = process.env.PORT
 
