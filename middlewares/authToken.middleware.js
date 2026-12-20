@@ -1,10 +1,11 @@
 const jwt = require("jsonwebtoken")
 
-export const authToken = async (req, res, next) => {
-  const authheader = req.header
-  const token = authheader && authheader.split(' ')[1]
-
+const authToken = async (req, res, next) => {
+  const authheader = req.header("Authorization")
+  console.log(authheader)
   try {
+    const token = authheader && authheader.split(' ')[1]
+
     if (!token || token === null) {
       return res.status(401).json({
         success: false,
@@ -24,6 +25,8 @@ export const authToken = async (req, res, next) => {
 
     next()
   } catch (error) {
+    console.log(error.message)
+
     return res.status(500).json({
       success: false,
       message: "Unexpected error",
@@ -31,3 +34,5 @@ export const authToken = async (req, res, next) => {
     })
   }
 }
+
+module.exports = authToken
