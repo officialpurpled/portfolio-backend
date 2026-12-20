@@ -11,8 +11,7 @@ const projectSchema = new mongoose.Schema({
     required: true
   },
   type: {
-    type: String,
-    required: true
+    type: String
   },
   stacks: [],
   poster: {
@@ -20,7 +19,10 @@ const projectSchema = new mongoose.Schema({
       type: String,
       default: '../images/temp.jpg'
     },
-    publicId: String
+    publicId: {
+      type: String,
+      default: ""
+    }
   },
   description: String,
   link: {
@@ -37,6 +39,8 @@ const projectSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   }
+}, {
+  timestamps: true
 })
 
 module.exports = mongoose.model("Projects", projectSchema)

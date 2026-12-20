@@ -29,6 +29,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: "admin"
   }
-})
+}, { timestamps: true }
+)
 
 module.exports = mongoose.model('User', userSchema)
