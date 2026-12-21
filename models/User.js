@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     unique: true
   },
+  googleId: String,
   password: String,
   avatar: {
     url: {
