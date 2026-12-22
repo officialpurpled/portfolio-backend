@@ -5,12 +5,14 @@ const User = require('./models/User.js')
 const startDB = require('./config/db.js')
 const Projects = require('./models/Projects.js')
 const passport = require('./config/passport');
+const cors = require('cors')
 
 const port = process.env.PORT
 const app = express()
 
 app.use(passport.initialize());
 app.use(express.json())
+app.use(cors())
 
 app.get('/', async (req, res) => {
   try {

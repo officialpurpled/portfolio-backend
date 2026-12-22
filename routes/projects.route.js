@@ -10,7 +10,5 @@ route.post("/add-project", authToken, addProject)
 route.post("/add-projects", authToken, addProjects)
 
 route.put('/close-project', authToken, closeProject)
-//test
-// route.get('/projects/:path/:id', oneProject)
 
 module.exports = route
