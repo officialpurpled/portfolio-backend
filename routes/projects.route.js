@@ -4,7 +4,7 @@ const authToken = require('../middlewares/authToken.middleware')
 
 const route = express.Router()
 
-route.get('/projects', authToken, getProjects)
+route.get('/projects', getProjects)
 
 route.post("/add-project", authToken, addProject)
 route.post("/add-projects", authToken, addProjects)
