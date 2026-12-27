@@ -16,17 +16,7 @@ app.use(cors())
 
 app.get('/', async (req, res) => {
   try {
-
     res.redirect("http://localhost:3000/login/")
-    // let test = await User.countDocuments()
-    // let test2 = await Projects.countDocuments()
-    // let test3 = await Projects.find()
-    // let test4 = await User.find()
-    // // await Projects.deleteMany()
-    // res.json({
-    //   message: `Hello World, we have ${test} User(s) Account and ${test2} Projects`,
-    //   data: [test3, test4]
-    // })
 
   } catch (error) {
     console.log(error)
@@ -34,9 +24,10 @@ app.get('/', async (req, res) => {
   }
 })
 
-app.use('/auth', require('./routes/google.route.js'))
+app.use('/oauth', require('./routes/google.route.js'))
 
 app.use('/api/auth', require('./routes/auth.route.js'))
+app.use('/api/admin', require('./routes/admin.route.js'))
 app.use('/api', require('./routes/projects.route.js'))
 
 app.use((req, res) => {

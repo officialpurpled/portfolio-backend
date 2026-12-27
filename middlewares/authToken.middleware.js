@@ -1,31 +1,42 @@
 const jwt = require("jsonwebtoken")
 
-const authToken = async (req, res, next) => {
-  const authheader = req.header("Authorization")
-  console.log(authheader)
+const authToken = (req, res, next) => {
   try {
-    const token = authheader && authheader.split(' ')[1]
+    const authHeader = req.header("Authorization")
+    const parts = authHeader ? authHeader.trim().split(/\s+/) : []
+    const [scheme, token, ...extraParts] = parts
 
-    if (!token || token === null) {
+    if (
+      parts.length !== 2 ||
+      scheme.toLowerCase() !== "bearer" ||
+      !token ||
+      extraParts.length
+    ) {
       return res.status(401).json({
         success: false,
-        message: "Please login",
+        message: "Malformed Token. Please login",
         redirect: true
       })
     }
 
-    const isValid = jwt.verify(token, process.env.ACCESS_KEY)
-    if (!isValid) {
-      return res.status(400).json({
-        success: false,
-        message: "Please login",
-        redirect: true
-      })
-    }
+    const payload = jwt.verify(token, process.env.ACCESS_KEY)
+    req.user = payload
 
     next()
   } catch (error) {
-    console.log(error.message)
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError" ||
+      error.name === "NotBeforeError"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Expired Token. Please login",
+        redirect: true
+      })
+    }
+
+    console.error(error)
 
     return res.status(500).json({
       success: false,

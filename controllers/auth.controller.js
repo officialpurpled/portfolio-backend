@@ -13,9 +13,9 @@ const login = async (req, res) => {
       })
     }
 
-    const admin = await User.findOne({ email: email })
+    const admin = await User.findOne({ email })
 
-    if (!admin || admin.length === 0) {
+    if (!admin) {
       return res.status(400).json({
         success: false,
         message: "No record found"
@@ -32,7 +32,7 @@ const login = async (req, res) => {
       })
     }
 
-    const token = jwt.sign({ username: admin.username }, process.env.ACCESS_KEY, { expiresIn: '30m' })
+    const token = jwt.sign({ email: admin.email, username: admin.username }, process.env.ACCESS_KEY, { expiresIn: '30m' })
 
     return res.status(200).json({
       success: true,
@@ -77,7 +77,7 @@ const forgetPassword = async (req, res) => {
       })
     }
 
-    const hashPassword = await bcrypt.hash(password, 11)
+    const hashPassword = await bcrypt.hash(newPassword, 11)
     const uAdmin = await User.findByIdAndUpdate(admin._id, { password: hashPassword })
 
     if (!uAdmin) {

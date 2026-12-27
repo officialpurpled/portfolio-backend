@@ -15,7 +15,7 @@ route.get('/google/callback',
   passport.authenticate('google', { session: false, failureRedirect: `http://localhost:3000/login/#status=${failed}` }), //to login page
   (req, res) => {
     const token = jwt.sign(
-      { username: req.user.username }, process.env.ACCESS_KEY, { expiresIn: '5m' }
+      { username: req.user.username, email: req.user.email }, process.env.ACCESS_KEY, { expiresIn: '30m' }
     );
 
     res.redirect(`http://localhost:3000/login/#status=${success}&tid=${token}`) //to login page with success
