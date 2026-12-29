@@ -16,7 +16,7 @@ app.use(cors())
 
 app.get('/', async (req, res) => {
   try {
-    res.redirect("http://localhost:3000/login/")
+    res.redirect(process.env.FRONTEND_URL)
 
   } catch (error) {
     console.log(error)
@@ -24,7 +24,7 @@ app.get('/', async (req, res) => {
   }
 })
 
-app.use('/oauth', require('./routes/google.route.js'))
+app.use('/auth', require('./routes/google.route.js'))
 
 app.use('/api/auth', require('./routes/auth.route.js'))
 app.use('/api/admin', require('./routes/admin.route.js'))
