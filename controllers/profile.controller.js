@@ -1,5 +1,7 @@
 const User = require("../models/User")
 
+const allowedField = ['status', 'socials', 'skills', 'phone']
+
 const getProfile = async (req, res) => {
   try {
     const email = req.user.email
@@ -29,8 +31,85 @@ const getProfile = async (req, res) => {
   }
 }
 
-const updateProfile = async (req, res) => { }
-const updateAvatar = async (req, res) => { }
+const updateProfile = async (req, res) => {
+  try {
+    const updates = {}
+
+    for (const field of allowedField) {
+      const value = req.body[field]
+      if (value === undefined || value === '') {
+        continue
+      }
+
+      if (field === 'socials' || field === 'skills') {
+        let arrayValue
+        try {
+          arrayValue = typeof value === 'string' ? JSON.parse(value) : value
+        } catch (error) {
+          return res.status(400).json({
+            success: false,
+            message: `Invalid ${field} format`
+          })
+        }
+
+        if (!Array.isArray(arrayValue)) {
+          return res.status(400).json({
+            success: false,
+            message: `${field} must be an array`
+          })
+        }
+
+        updates[field] = arrayValue
+        continue
+      }
+
+      updates[field] = value
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid profile fields provided"
+      })
+    }
+
+    const updatedProfile = await User.findOneAndUpdate(
+      { email: req.user.email },
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).select("-password -_id -__v -googleId")
+
+    if (!updatedProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "No record found"
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: updatedProfile
+    })
+  } catch (error) {
+    console.error(error)
+
+    if (error.name === 'ValidationError' || error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unexpected error occurred"
+    })
+  }
+}
+const updateAvatar = async (req, res) => {
+
+}
 const updateResume = async (req, res) => { }
 
 module.exports = { getProfile, updateProfile, updateAvatar, updateResume }
