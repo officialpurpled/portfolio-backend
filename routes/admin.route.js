@@ -1,6 +1,6 @@
 const express = require('express')
 
-const { getProjects, closeProject, addProject, addProjects } = require('../controllers/projects.controller')
+const { getProjects, closeProject, addProject, addProjects, updateProject } = require('../controllers/projects.controller')
 const { getProfile } = require("../controllers/profile.controller")
 
 const authToken = require('../middlewares/authToken.middleware')
@@ -17,9 +17,9 @@ route.get('/projects', authToken, getProjects)
 route.post("/add-project", authToken, storeProjectImage, addProject)
 route.post("/add-projects", authToken, addProjects)
 
-route.put('/close-project', authToken, closeProject)
-
 //edit project
-route.patch()
+route.patch('/edit-project', authToken, storeProjectImage, updateProject)
+
+route.put('/close-project', authToken, closeProject)
 
 module.exports = route

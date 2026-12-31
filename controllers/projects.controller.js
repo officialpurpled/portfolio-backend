@@ -1,4 +1,7 @@
+const { uploadImage } = require("../middlewares/upload")
 const Projects = require("../models/Projects")
+
+const allowedField = ['category', 'title', 'type', 'stacks', 'description', 'link', 'status']
 
 const getProjects = async (req, res) => {
   try {
@@ -54,9 +57,10 @@ const addProject = async (req, res) => {
     })
 
   } catch (error) {
+    console.log(error.message)
     return res.status(500).json({
       success: false,
-      message: "Unexpected error"
+      message: 'Something went wrong, Please try again'
     })
   }
 }
@@ -112,9 +116,127 @@ const addProjects = async (req, res) => {
     })
 
   } catch (error) {
+    console.log(error.message)
+
     return res.status(500).json({
       success: false,
-      message: "Unexpected error"
+      message: 'Something went wrong, Please try again'
+    })
+  }
+}
+
+const updateProject = async (req, res) => {
+  try {
+    if (!req.body.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'No ID provided',
+      })
+    }
+
+    const updates = {}
+
+    for (const field of allowedField) {
+      const value = req.body[field]
+      if (value === undefined || value === '') {
+        continue
+      }
+
+      if (field === 'link') {
+        let linkObj
+        try {
+          linkObj = typeof value === 'string' ? JSON.parse(value) : value
+        } catch (error) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid link format'
+          })
+        }
+
+        if (!linkObj || typeof linkObj !== 'object' || Array.isArray(linkObj)) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid link format'
+          })
+        }
+
+        for (const prop of ['github', 'preview', 'live']) {
+          if (linkObj[prop] !== undefined && linkObj[prop] !== '') {
+            updates[`link.${prop}`] = linkObj[prop]
+          }
+        }
+        continue
+      }
+
+      if (field === 'stacks') {
+        let stacks
+        try {
+          stacks = typeof value === 'string' ? JSON.parse(value) : value
+        } catch (error) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid stacks format'
+          })
+        }
+
+        if (!Array.isArray(stacks)) {
+          return res.status(400).json({
+            success: false,
+            message: 'Stacks must be an array'
+          })
+        }
+
+        updates.stacks = stacks
+        continue
+      }
+
+      updates[field] = value
+    }
+
+    if (req.file) {
+      const result = await uploadImage(req.file, 'project')
+
+      updates['poster.url'] = result.secure_url
+      updates['poster.publicId'] = result.public_id
+    }
+
+    const updatedProject = await Projects.findByIdAndUpdate(
+      req.body.id,
+      { $set: updates },
+      { new: true, runValidators: true }
+    )
+
+    if (!updatedProject) {
+      return res.status(400).json({
+        success: false,
+        message: 'Failed to update project'
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Project updated successfully'
+    })
+  } catch (error) {
+    console.log(error.message)
+
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      })
+    }
+
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid project id format'
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: 'Something went wrong, Please try again'
     })
   }
 }
@@ -148,9 +270,9 @@ const closeProject = async (req, res) => {
     console.log(error.message)
     return res.status(500).json({
       success: false,
-      message: "Unexpected error occur"
+      message: 'Something went wrong, Please try again'
     })
   }
 }
 
-module.exports = { getProjects, addProject, addProjects, closeProject }
+module.exports = { getProjects, addProject, addProjects, updateProject, closeProject }

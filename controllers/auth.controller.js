@@ -44,7 +44,7 @@ const login = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Unexpected error occur."
+      message: 'Something went wrong, Please try again'
     })
   }
 }
@@ -94,7 +94,7 @@ const forgetPassword = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Unexpected Error Occur, Please try again"
+      message: 'Something went wrong, Please try again'
     })
   }
 }
