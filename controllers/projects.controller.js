@@ -5,7 +5,7 @@ const allowedField = ['category', 'title', 'type', 'stacks', 'description', 'lin
 
 const getProjects = async (req, res) => {
   try {
-    const projects = await Projects.find({ isVisible: true })
+    const projects = await Projects.find()
 
     if (projects.length === 0) {
       return res.status(400).json({
@@ -33,6 +33,7 @@ const getProjects = async (req, res) => {
 const addProject = async (req, res) => {
   try {
     const newProject = req.body
+    const file = req.file
 
     if (!newProject.category || !newProject.title) {
       return res.status(404).json({
@@ -41,7 +42,17 @@ const addProject = async (req, res) => {
       })
     }
 
-    // const category = newProject.category
+    if (newProject.status === "done") {
+      newProject.status = "completed"
+    }
+
+    if (file) {
+      const result = await uploadImage(file, 'project')
+
+      newProject['poster.url'] = result.secure_url
+      newProject['poster.publicId'] = result.public_id
+    }
+
     const saveProject = await Projects.create(newProject)
 
     if (!saveProject) {
@@ -127,6 +138,8 @@ const addProjects = async (req, res) => {
 
 const updateProject = async (req, res) => {
   try {
+    const file = req.file
+
     if (!req.body.id) {
       return res.status(403).json({
         success: false,
@@ -193,8 +206,8 @@ const updateProject = async (req, res) => {
       updates[field] = value
     }
 
-    if (req.file) {
-      const result = await uploadImage(req.file, 'project')
+    if (file) {
+      const result = await uploadImage(file, 'project')
 
       updates['poster.url'] = result.secure_url
       updates['poster.publicId'] = result.public_id

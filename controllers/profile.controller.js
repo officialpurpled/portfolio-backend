@@ -29,4 +29,8 @@ const getProfile = async (req, res) => {
   }
 }
 
-module.exports = { getProfile }
+const updateProfile = async (req, res) => { }
+const updateAvatar = async (req, res) => { }
+const updateResume = async (req, res) => { }
+
+module.exports = { getProfile, updateProfile, updateAvatar, updateResume }
