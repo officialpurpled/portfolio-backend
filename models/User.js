@@ -17,7 +17,13 @@ const userSchema = new mongoose.Schema({
   },
   status: String,
   phone: Number,
-  resume: String,
+  resume: {
+    url: {
+      type: String,
+      default: "./file/resume.docx"
+    },
+    publicId: String
+  },
   socials: [{
     platform: String,
     link: String

@@ -1,5 +1,5 @@
 const User = require("../models/User")
-const { uploadImage } = require("../middlewares/upload")
+const { uploadImage, uploadResume } = require("../middlewares/upload")
 
 const allowedField = ['status', 'socials', 'skills', 'phone']
 
@@ -157,6 +157,56 @@ const updateAvatar = async (req, res) => {
     })
   }
 }
-const updateResume = async (req, res) => { }
+const updateResume = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload a PDF or DOCX resume"
+      })
+    }
+
+    const result = await uploadResume(req.file)
+    const updatedProfile = await User.findOneAndUpdate(
+      { email: req.user.email },
+      {
+        $set: {
+          resume: {
+            url: result.secure_url,
+            publicId: result.public_id
+          }
+        }
+      },
+      { new: true, runValidators: true }
+    ).select("-password -_id -__v -googleId")
+
+    if (!updatedProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "No record found"
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Resume updated successfully",
+      data: updatedProfile
+    })
+  } catch (error) {
+    console.error(error)
+
+    if (error.name === 'ValidationError' || error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unexpected error occurred"
+    })
+  }
+}
 
 module.exports = { getProfile, updateProfile, updateAvatar, updateResume }
