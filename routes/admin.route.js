@@ -4,14 +4,14 @@ const { getProjects, closeProject, addProject, addProjects, updateProject } = re
 const { getProfile, updateProfile, updateAvatar, updateResume } = require("../controllers/profile.controller")
 
 const authToken = require('../middlewares/authToken.middleware')
-const { storeProjectImage } = require('../middlewares/upload')
+const { storeUserImage, storeProjectImage } = require('../middlewares/upload')
 
 const route = express.Router()
 
 //profile route
 route.get('/profile', authToken, getProfile)
 route.patch('/profile', authToken, updateProfile)
-route.patch('/profile/avatar', authToken, storeProjectImage, updateAvatar)
+route.patch('/profile/avatar', authToken, storeUserImage, updateAvatar)
 route.patch('/profile/resume', authToken, updateResume) //needs file uplaod middleware
 
 //projects route

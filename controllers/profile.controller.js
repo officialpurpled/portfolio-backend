@@ -1,4 +1,5 @@
 const User = require("../models/User")
+const { uploadImage } = require("../middlewares/upload")
 
 const allowedField = ['status', 'socials', 'skills', 'phone']
 
@@ -108,7 +109,53 @@ const updateProfile = async (req, res) => {
   }
 }
 const updateAvatar = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload an avatar image"
+      })
+    }
 
+    const result = await uploadImage(req.file, 'avatar')
+    const updatedProfile = await User.findOneAndUpdate(
+      { email: req.user.email },
+      {
+        $set: {
+          'avatar.url': result.secure_url,
+          'avatar.publicId': result.public_id
+        }
+      },
+      { new: true, runValidators: true }
+    ).select("-password -_id -__v -googleId")
+
+    if (!updatedProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "No record found"
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Avatar updated successfully",
+      data: updatedProfile
+    })
+  } catch (error) {
+    console.error(error)
+
+    if (error.name === 'ValidationError' || error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unexpected error occurred"
+    })
+  }
 }
 const updateResume = async (req, res) => { }
 
